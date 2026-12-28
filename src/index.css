@@ -295,6 +295,41 @@ body {
   height: 100%;
 }
 
+/* Certifications: infinite marquee, auto-scrolls + draggable (driven by JS) */
+.cert-marquee {
+  overflow: hidden;
+  padding: 0.75rem 0;
+  cursor: grab;
+  touch-action: pan-y; /* vertical page scroll still works; horizontal swipes go to the marquee */
+  user-select: none;
+  -webkit-user-select: none;
+  mask-image: linear-gradient(90deg, transparent, black 8%, black 92%, transparent);
+  -webkit-mask-image: linear-gradient(90deg, transparent, black 8%, black 92%, transparent);
+}
+.cert-marquee.is-dragging {
+  cursor: grabbing;
+}
+.cert-marquee.is-dragging a {
+  pointer-events: none;
+}
+.cert-track {
+  display: flex;
+  width: max-content;
+  will-change: transform;
+}
+/* spacing via padding (not gap) so half the track equals exactly one set */
+.cert-item {
+  flex: none;
+  width: 270px;
+  padding-right: 1.25rem;
+}
+@media (min-width: 640px) {
+  .cert-item { width: 340px; }
+}
+@media (min-width: 1024px) {
+  .cert-item { width: 380px; }
+}
+
 /* Marquee */
 .marquee-track {
   display: flex;
