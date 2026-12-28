@@ -1,72 +1,52 @@
-import React from "react";
-import { motion } from "framer-motion";
-import { Mail, Phone, MapPin, Send } from "lucide-react";
+import { useState } from "react";
+import { Copy, Check, Mail, MapPin, Phone, Download } from "lucide-react";
+import { profile } from "../data/portfolio";
+import SectionHeading from "./ui/SectionHeading";
+import Magnetic from "./ui/Magnetic";
 
-const fadeUp = {
-  hidden: { opacity: 0, y: 40 },
-  visible: (i = 0) => ({
-    opacity: 1,
-    y: 0,
-    transition: { delay: i * 0.15, duration: 0.6, ease: "easeOut" },
-  }),
-};
+export default function Contact() {
+  const [copied, setCopied] = useState(false);
 
-const Contact = () => {
+  const copyEmail = async () => {
+    try {
+      await navigator.clipboard.writeText(profile.email);
+      setCopied(true);
+      setTimeout(() => setCopied(false), 1800);
+    } catch { /* clipboard unavailable */ }
+  };
+
+  const info = [
+    { icon: Mail, label: profile.email, action: copyEmail, actionIcon: copied ? Check : Copy, actionLabel: "Copy email" },
+    { icon: Phone, label: profile.phone, href: `tel:${profile.phone.replace(/\s/g, "")}` },
+    { icon: MapPin, label: profile.location },
+  ];
+
   return (
-    <motion.section
-      initial="hidden"
-      whileInView="visible"
-      viewport={{ once: true }}
-      className="page-atmosphere min-h-screen text-white px-4 sm:px-6 pt-28 pb-16 sm:pb-20 flex items-center justify-center"
-    >
-      <div className="max-w-6xl w-full mx-auto">
-        {/* ===== Header ===== */}
-        <motion.div variants={fadeUp} className="text-center mb-16 px-2">
-          <h2 className="text-3xl sm:text-4xl lg:text-5xl font-extrabold bg-gradient-to-r from-amber-400 to-teal-400 bg-clip-text text-transparent flex items-center justify-center gap-2">
-            <Send className="w-8 h-8 text-amber-400" />
-            Let's Connect
-          </h2>
-          <p className="text-gray-300 text-sm sm:text-base lg:text-lg mt-4 max-w-2xl mx-auto leading-relaxed">
-            Got a project in mind, an idea to discuss, or just want to say hi?  
-            Drop me a message — I’d love to hear from you.
+    <section id="contact" className="scroll-mt-24">
+      <SectionHeading index="07" eyebrow="Get in touch" title="Contact" />
+      <div className="glass mx-auto max-w-2xl rounded-3xl p-5 text-center sm:p-10 max-sm:-mx-4 max-sm:rounded-none max-sm:border-x-0" data-reveal>
+        <div>
+          <h3 className="text-xl font-semibold text-white sm:text-2xl">Have a project in mind?</h3>
+          <p className="mt-2 mb-6 text-sm leading-relaxed text-slate-400">
+            Whether it's a full product, a quick collaboration or a role on your team — my inbox is always open.
           </p>
-        </motion.div>
-
-        {/* ===== Contact Section ===== */}
-        <div className="mx-auto max-w-xl">
-          {/* ==== Contact Info ==== */}
-          <motion.div
-            variants={fadeUp}
-            custom={1}
-            className="space-y-8 bg-white/5 backdrop-blur-lg border border-white/10 p-6 sm:p-8 rounded-3xl shadow-2xl hover:shadow-amber-500/20 transition-all duration-500"
-          >
-            <h3 className="text-2xl sm:text-3xl font-bold text-amber-400 mb-4">
-              Contact Info
-            </h3>
-            <p className="text-gray-300 mb-6 text-sm sm:text-base leading-relaxed">
-              Whether it's a full-scale project, a quick collaboration, or a friendly hello — my inbox is always open.
-            </p>
-
-            <div className="space-y-5">
-              <div className="flex items-center gap-4 bg-gray-800/60 p-4 rounded-xl hover:bg-amber-500/20 transition-all">
-                <Mail className="text-amber-400 w-6 h-6" />
-                <span className="text-sm sm:text-base break-all">chickencoder3@gmail.com</span>
-              </div>
-              <div className="flex items-center gap-4 bg-gray-800/60 p-4 rounded-xl hover:bg-teal-500/20 transition-all">
-                <Phone className="text-teal-400 w-6 h-6" />
-                <span className="text-sm sm:text-base">9281218383</span>
-              </div>
-              <div className="flex items-center gap-4 bg-gray-800/60 p-4 rounded-xl hover:bg-pink-500/20 transition-all">
-                <MapPin className="text-pink-400 w-6 h-6" />
-                <span className="text-sm sm:text-base">Hyderabad, Telangana</span>
-              </div>
-            </div>
-          </motion.div>
-
+        <ul className="grid gap-2 text-left">
+          {info.map(({ icon: Icon, label, href, action, actionIcon: AIcon, actionLabel }) => (
+            <li key={label} className="flex items-center gap-3 rounded-lg border border-white/5 bg-black/20 px-3 py-2.5 text-sm text-slate-300">
+              <Icon size={19} className="shrink-0 text-cyan-300" />
+              {href ? <a href={href} className="truncate hover:text-white">{label}</a> : <span className="truncate">{label}</span>}
+              {action && (
+                <button onClick={action} aria-label={actionLabel} className="ml-auto text-slate-500 transition hover:text-cyan-300"><AIcon size={18} /></button>
+              )}
+            </li>
+          ))}
+        </ul>
+          <Magnetic strength={0.2} className="mt-8">
+            <a href={profile.resume} target="_blank" rel="noopener noreferrer" className="btn-neon">Download CV <Download size={18} /></a>
+          </Magnetic>
         </div>
-      </div>
-    </motion.section>
-  );
-};
 
-export default Contact;
+      </div>
+    </section>
+  );
+}

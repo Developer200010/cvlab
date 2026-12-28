@@ -1,49 +1,72 @@
-import { useEffect, useRef, useState } from "react";
-import { useLocation } from "react-router-dom";
-import Loader from "./components/Loader";
-import Header from "./components/Header";
-import { Routes, Route } from "react-router-dom";
-import Home from "./components/Home";
+import { useCallback, useRef, useState } from "react";
+import { gsap, ScrollTrigger, useGSAP, prefersReducedMotion } from "./lib/motion";
+import useSmoothScroll from "./lib/useSmoothScroll";
+import Preloader from "./components/ui/Preloader";
+import GridBeams from "./components/ui/GridBeams";
+import Navbar from "./components/Navbar";
+import Hero from "./components/Hero";
+import TechMarquee from "./components/TechMarquee";
+import About from "./components/About";
+import Experience from "./components/Experience";
+import FeaturedProjects from "./components/FeaturedProjects";
+import Skills from "./components/Skills";
 import Services from "./components/Services";
-import Projects from "./components/Projects";
+import Process from "./components/Process";
+import Certifications from "./components/Certifications";
 import Contact from "./components/Contact";
-import Certificate from "./components/Certificate";
+import CTA from "./components/CTA";
+import Footer from "./components/Footer";
 
-function App() {
-  const location = useLocation();
-  const [loading, setLoading] = useState(false);
-  const isInitialLoad = useRef(true);
 
-  useEffect(() => {
-    if (isInitialLoad.current) {
-      isInitialLoad.current = false;
-      return;
-    }
+// Shared full-width section container
+function Block({ children, className = "" }) {
+  return <div className={`mx-auto max-w-6xl px-4 py-6 sm:px-6 sm:py-10 ${className}`}>{children}</div>;
+}
 
-    setLoading(true);
+export default function App() {
+  const [ready, setReady] = useState(false);
+  const main = useRef(null);
+  useSmoothScroll();
+  const onDone = useCallback(() => setReady(true), []);
 
-    const timer = setTimeout(() => {
-      setLoading(false);
-    }, 700); // Delay before rendering new route
-
-    return () => clearTimeout(timer);
-  }, [location.pathname]);
+  // Generic scroll reveal for anything tagged data-reveal
+  useGSAP(
+    () => {
+      if (!ready || prefersReducedMotion()) return;
+      gsap.set("[data-reveal]", { y: 50, opacity: 0 });
+      ScrollTrigger.batch("[data-reveal]", {
+        start: "top 88%",
+        once: true,
+        onEnter: (els) => gsap.fromTo(els, { y: 50, opacity: 0 }, { y: 0, opacity: 1, stagger: 0.1, duration: 1, ease: "power3.out", overwrite: true }),
+      });
+      ScrollTrigger.refresh();
+    },
+    { scope: main, dependencies: [ready] }
+  );
 
   return (
     <>
-      {loading && <Loader />}
-      <Header />
-      {!loading && (
-        <Routes>
-          <Route path="/" element={<Home />} />
-          <Route path="/services" element={<Services />} />
-          <Route path="/projects" element={<Projects />} />
-          <Route path="/contact" element={<Contact />} />
-          <Route path="/certificate" element={<Certificate />} />
-        </Routes>
-      )}
+      <div className="atmosphere" />
+      <GridBeams />
+      {!ready && <Preloader onDone={onDone} />}
+      <Navbar ready={ready} />
+
+      <main ref={main} className={ready ? "" : "invisible"}>
+        <Hero ready={ready} />
+        <TechMarquee />
+
+        {/* One full-width block per section, stacked top to bottom */}
+        <Block><About /></Block>
+        <Block><Experience /></Block>
+        <Block><FeaturedProjects /></Block>
+        <Block><Skills /></Block>
+        <Block><Services /></Block>
+        <Block><Process /></Block>
+        <Block><Certifications /></Block>
+        <Block><Contact /></Block>
+        <Block className="!pt-0"><CTA /></Block>
+      </main>
+      <Footer />
     </>
   );
 }
-
-export default App;
